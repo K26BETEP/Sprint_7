@@ -1,11 +1,13 @@
 package ru.yandex.praktikum;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
+import lombok.Data;
 
 import java.util.List;
 import java.util.Random;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
+@Data
 public class Order {
     private List<String> color;
     private String firstName;
@@ -31,8 +33,4 @@ public class Order {
         order.comment = "Оставьте у двери";
         return order;
     }
-
-    public List<String> getColor() {
-        return color;
     }
-}

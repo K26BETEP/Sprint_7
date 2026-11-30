@@ -1,7 +1,8 @@
 package ru.yandex.praktikum;
 
+import io.qameta.allure.Description;
+import io.qameta.allure.junit4.DisplayName;
 import io.restassured.response.ValidatableResponse;
-import org.junit.After;
 import org.junit.Test;
 
 import java.util.Random;
@@ -11,31 +12,12 @@ import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.notNullValue;
 
 
-public class CourierLoginTest extends BaseTest {
-    private Courier courier;
-
-    @After
-    public void tearDown() {
-        if (courier != null) {
-            ValidatableResponse login = courierClient.login(CourierCredentials.from(courier));
-            if (login.extract().statusCode() == 200) {
-                int courierId = login.extract().path("id");
-                courierClient.delete(courierId);
-            }
-        }
-    }
-
-    private void createCourierForLoginTests() {
-        courier = Courier.getRandom();
-        ValidatableResponse create = courierClient.create(courier);
-        if (create.extract().statusCode() != 201) {
-            courier = null;
-        }
-    }
-
+public class CourierLoginTest extends CourierBaseTest {
     @Test
+    @DisplayName("Курьер может авторизоваться")
+    @Description("Курьер создаётся в @Before, тест логинится под ним. " +
+            "Ожидаемый ответ: код 200 и в теле — id курьера")
     public void courierCanLogin() {
-        createCourierForLoginTests();
         ValidatableResponse response = courierClient.login(CourierCredentials.from(courier));
         response.assertThat()
                 .statusCode(200)
@@ -44,8 +26,10 @@ public class CourierLoginTest extends BaseTest {
     }
 
     @Test
+    @DisplayName("Логин без поля login возвращает ошибку")
+    @Description("Курьер создаётся в @Before, тест отправляет запрос на вход без login. " +
+            "Ожидаемый ответ: код 400 и сообщение \"Недостаточно данных для входа\"")
     public void loginWithoutLoginFieldReturnsError() {
-        createCourierForLoginTests();
         CourierCredentials credentials = new CourierCredentials(null, courier.getPassword());
         ValidatableResponse response = courierClient.login(credentials);
         response.assertThat()
@@ -55,8 +39,11 @@ public class CourierLoginTest extends BaseTest {
     }
 
     @Test
+    @DisplayName("Логин без поля password возвращает ошибку")
+    @Description("Курьер создаётся в @Before, тест отправляет запрос на вход без password. " +
+            "Ожидаемый ответ: код 400 и сообщение \"Недостаточно данных для входа\"; " +
+            "из-за нестабильности стенда допускается код 504, тогда проверка тела не выполняется")
     public void loginWithoutPasswordFieldReturnsError() {
-        createCourierForLoginTests();
         CourierCredentials credentials = new CourierCredentials(courier.getLogin(), null);
         ValidatableResponse response = courierClient.login(credentials);
         response.assertThat()
@@ -68,8 +55,10 @@ public class CourierLoginTest extends BaseTest {
     }
 
     @Test
+    @DisplayName("Логин с неверным паролем возвращает ошибку")
+    @Description("Курьер создаётся в @Before, тест логинится с верным логином, но случайным неверным паролем. " +
+            "Ожидаемый ответ: код 404 и сообщение \"Учетная запись не найдена\"")
     public void loginWithWrongPasswordReturnsError() {
-        createCourierForLoginTests();
         Random random = new Random();
         CourierCredentials credentials = new CourierCredentials(courier.getLogin(), "wrongPass" + random.nextInt(1000000));
         ValidatableResponse response = courierClient.login(credentials);
@@ -80,8 +69,10 @@ public class CourierLoginTest extends BaseTest {
     }
 
     @Test
+    @DisplayName("Авторизация несуществующего курьера возвращает ошибку")
+    @Description("Отправляет запрос на вход с логином, которого нет в системе. " +
+            "Ожидаемый ответ: код 404 и сообщение \"Учетная запись не найдена\"")
     public void loginOfNonexistentCourierReturnsError() {
-        createCourierForLoginTests();
         Random random = new Random();
         CourierCredentials credentials = new CourierCredentials("nonexistent" + random.nextInt(1000000), "password");
         ValidatableResponse response = courierClient.login(credentials);

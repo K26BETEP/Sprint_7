@@ -36,7 +36,9 @@ public class OrderCreateTest extends BaseTest {
 
     @Test
     @DisplayName("Заказ можно создать")
-    @Description("Ожидаемый ответ: код 201 и в теле приходит track")
+    @Description("Создаёт заказ с корректными данными; цвет самоката задаётся параметрами теста " +
+            "(один цвет, оба цвета или без поля color вовсе). " +
+            "Ожидаемый ответ: код 201 и в теле приходит track заказа")
     public void orderCanBeCreated() {
         Order order = Order.getRandomOrder(color);
         ValidatableResponse response = orderClient.create(order);

@@ -1,5 +1,7 @@
 package ru.yandex.praktikum;
 
+import io.qameta.allure.Description;
+import io.qameta.allure.junit4.DisplayName;
 import io.restassured.response.ValidatableResponse;
 import io.restassured.RestAssured;
 import org.junit.After;
@@ -7,7 +9,6 @@ import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.junit.runners.Parameterized;
-
 
 import static org.hamcrest.CoreMatchers.is;
 
@@ -43,6 +44,10 @@ public class CourierCreateMissingFieldsTest {
 
 
     @Test
+    @DisplayName("Создание курьера без обязательного поля возвращает ошибку")
+    @Description("Проверяет, что при создании курьера без login или без password возвращается код 400 " +
+            "и сообщение \"Недостаточно данных для создания учетной записи\". " +
+            "Успешно созданный courier (если тест попал в позитивный сценарий) удаляется в @After.")
     public void createCourierWithoutRequiredFieldReturnsError() {
         ValidatableResponse createResponse = courierClient.create(courier);
 

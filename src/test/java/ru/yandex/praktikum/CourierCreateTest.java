@@ -39,7 +39,8 @@ public class CourierCreateTest extends BaseTest {
 
     @Test
     @DisplayName("Нельзя создать двух одинаковых курьеров")
-    @Description("Повторный запрос с тем же логином возвращает код 409 и ошибку")
+    @Description("Создаёт курьера с уникальными данными, затем повторяет запрос с тем же логином. " +
+            "Ожидаемый ответ: код 409 и сообщение \"Этот логин уже используется\"")
     public void cannotCreateDuplicateCourier() {
         courier = Courier.getRandom();
         courierClient.create(courier);
@@ -47,7 +48,6 @@ public class CourierCreateTest extends BaseTest {
         response.assertThat()
                 .statusCode(409)
                 .and()
-                .body("message", containsString("Этот логин уже используется"))
-        ;
+                .body("message", containsString("Этот логин уже используется"));
     }
 }
